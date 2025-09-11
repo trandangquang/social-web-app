@@ -12,8 +12,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { SignupValidation } from '@/lib/validation';
 import type z from 'zod';
+import Loader from '@/components/shared/Loader';
+import { Link } from 'react-router-dom';
+import { createUserAccount } from '@/lib/appwrite/api';
+import { useToast } from '@/hooks/use-toast';
 
 const SignupForm = () => {
+  const { toast } = useToast();
   const form = useForm<z.infer<typeof SignupValidation>>({
     resolver: zodResolver(SignupValidation),
     defaultValues: {
@@ -24,10 +29,28 @@ const SignupForm = () => {
     },
   });
 
-  const isLoading = true;
+  const isLoading = false;
 
-  function onSubmit(values: z.infer<typeof SignupValidation>) {
-    console.log(values);
+  async function onSubmit(values: z.infer<typeof SignupValidation>) {
+    // try {
+    //   const newUser = await createUserAccount({
+    //     ...values,
+    //     email: values.email.trim().toLowerCase(),
+    //   });
+    //   console.log('newUser:', newUser);
+    // } catch (err) {
+    //   console.error('signup error:', err);
+    // }
+
+    const newUser = await createUserAccount(values);
+
+    if (!newUser) {
+      return toast({
+        title: 'Sign up failed. Please try again.',
+      });
+    }
+
+    // const session = await signInAccount();
   }
   return (
     <Form {...form}>
@@ -37,7 +60,7 @@ const SignupForm = () => {
           Create a new account
         </h2>
         <p className='text-light-3 small-medium md:base-regular mt-2'>
-          To use Snapgram enter your details
+          To use Snapgram, Please enter your details
         </p>
 
         <form
@@ -101,11 +124,23 @@ const SignupForm = () => {
           />
           <Button type='submit' className='shad-button_primary'>
             {isLoading ? (
-              <div className='flex-center gap-2'>Loading...</div>
+              <div className='flex-center gap-2'>
+                <Loader /> Loading...
+              </div>
             ) : (
               'Sign up'
             )}
           </Button>
+
+          <p className='text-small-regular text-light-2 text-center mt-2'>
+            Already an account?
+            <Link
+              to='/sign-in'
+              className='text-primary-500 text-small-semibold ml-1'
+            >
+              Log in
+            </Link>
+          </p>
         </form>
       </div>
     </Form>
